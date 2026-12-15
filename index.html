@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de IBS e CBS na NF-e</title>
+<meta name="claude:search" content="Página para testar o cálculo de IBS e CBS da Reforma Tributária numa NF-e. A pessoa solta o XML da nota ou digita os valores, e a página recalcula base, IBS e CBS no próprio navegador e compara com o que veio destacado, item a item. Visual de caixa de remédio, branco com blocos verde e rosa. Também chamada de calculadora de IBS/CBS, conferência de nota fiscal ou auditor de NF-e.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--muted:light-dark(#4b524e,#a9bcb2);--em:#00a86b;--emk:light-dark(#007a4e,#3fd69a);--pink:light-dark(#ffd6e0,#4a2430);--pinkink:light-dark(#7a1030,#ffd6e0);--line:light-dark(#0b0b0b,#2b4a3b);--soft:light-dark(#f2f5f3,#0b2218);--bad:light-dark(#b0123c,#ff8aa6);--badbg:light-dark(#ffe3ea,#3a1220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+a{color:var(--emk)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:3px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding:18px 0}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand b{color:var(--emk)}
+.tag{font-size:14px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border-bottom:3px solid var(--line)}
+.hero>div{padding:28px 20px}
+.lead{border-inline-end:3px solid var(--line)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.lead p{margin:0 0 18px;max-width:60ch;color:var(--muted)}
+.side{background:var(--em);color:#04140d;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.side h2{margin:0;font-size:22px;line-height:1.15}
+.side ul{margin:0;padding-left:20px}
+.side li{margin:4px 0}
+.side .big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1}
+.side .big small{font-size:16px;font-weight:500;display:block;margin-top:6px}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rates div{background:rgba(255,255,255,.25);padding:10px;border:2px solid #04140d}
+.rates b{display:block;font-size:26px;line-height:1.1}
+.tabs{display:flex;gap:0;border:3px solid var(--line);width:max-content;max-width:100%}
+.tabs button{font:inherit;font-weight:700;padding:10px 18px;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,label.drop:focus-within{outline:3px solid var(--emk);outline-offset:2px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;margin-top:18px;min-height:220px;padding:24px;border:3px dashed var(--line);background:var(--soft);cursor:pointer}
+.drop.over{background:var(--pink)}
+.drop strong{font-size:22px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:10px 18px;border:3px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--muted)}
+.rbox{border:3px solid var(--line);margin:0 0 18px;padding:12px 14px 14px}.rbox legend{font-weight:700;padding:0 6px}
+.priv{display:flex;gap:10px;align-items:flex-start;background:var(--pink);color:var(--pinkink);padding:12px 14px;margin-top:16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.grid input{font-size:16px;padding:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+section{padding:36px 0;border-bottom:3px solid var(--line)}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;margin:24px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:3px solid var(--line);margin-top:18px}
+.card{padding:16px;border-inline-end:3px solid var(--line)}
+.card:last-child{border:0}
+.card h4{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:500}
+.card .v{font-size:clamp(26px,3.6vw,38px);font-weight:800;line-height:1.05}
+.card .cmp{margin-top:8px;font-size:14px}
+.ok{color:var(--emk);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.card.alert{background:var(--badbg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500;border-bottom:3px solid var(--line)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td.d{background:var(--badbg);color:var(--bad);font-weight:700}
+.pill{display:inline-block;font-size:12px;padding:1px 7px;border:1.5px solid currentColor;margin:2px 4px 0 0}
+.msgs{margin:16px 0 0;padding:0;list-style:none}
+.msgs li{padding:10px 12px;border-left:6px solid var(--bad);background:var(--badbg);margin-bottom:8px}
+.msgs li.good{border-color:var(--em);background:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:14px}
+.how div{border-top:3px solid var(--line);padding-top:10px}
+.how p{margin:6px 0;font-size:15px}
+.form{background:var(--em);color:#04140d}
+.form .row input{flex:1 1 240px;padding:10px;border:3px solid #04140d;min-height:44px;font-size:16px;background:#fff;color:#04140d}
+.form .btn{border-color:#04140d;background:#04140d;color:#fff}
+footer{padding:22px 0 40px;font-size:14px;color:var(--muted)}
+.hide{display:none!important}
+.manual-out{margin-top:18px}
+.formula{font-size:14px;color:var(--muted);margin-top:10px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.lead{border-inline-end:0;border-bottom:3px solid var(--line)}.cards{grid-template-columns:minmax(0,1fr)}.card{border-inline-end:0;border-bottom:3px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:3px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--muted);font-weight:500}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap top"><div class="brand">Teste <b>IBS</b> + <b>CBS</b></div><div class="tag">Protótipo · Reforma Tributária do Consumo · ano de teste 2026</div></div></header>
+
+<div class="wrap hero">
+  <div class="lead">
+    <h1>Sua NF-e calculou certo o IBS e a CBS?</h1>
+    <p>Solte o XML da nota e veja, item por item, a base e os valores que a regra pede ao lado do que veio destacado. As diferenças aparecem em vermelho.</p>
+    <fieldset class="rbox"><legend>Alíquotas usadas no cálculo</legend>
+      <div class="grid" style="margin-top:6px">
+        <label>CBS (%)<input type="number" inputmode="decimal" step="0.0001" min="0" id="r-cbs" value="0.9"></label>
+        <label>IBS estadual (%)<input type="number" inputmode="decimal" step="0.0001" min="0" id="r-uf" value="0.1"></label>
+        <label>IBS municipal (%)<input type="number" inputmode="decimal" step="0.0001" min="0" id="r-mun" value="0"></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="r-reset">Voltar às de 2026</button><span class="note">Digite outras alíquotas para simular. Valem para o XML e para os valores digitados.</span></div>
+    </fieldset>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-xml" aria-selected="true">XML da NF-e</button>
+      <button role="tab" id="t-man" aria-selected="false">Digitar valores</button>
+    </div>
+    <div id="p-xml">
+      <label class="drop" id="drop" for="file">
+        <strong>Solte o XML aqui</strong>
+        <span class="note">ou clique para escolher um ou mais arquivos .xml de NF-e</span>
+        <input type="file" id="file" accept=".xml,text/xml,application/xml" multiple>
+      </label>
+      <div class="row">
+        <button class="btn" id="sample">Testar com uma nota de exemplo</button>
+      </div>
+    </div>
+    <div id="p-man" class="hide">
+      <div class="grid" id="mform"></div>
+      <div class="manual-out" id="mout"></div>
+    </div>
+    <div class="priv"><span aria-hidden="true">🔒</span><span>O arquivo é lido no seu navegador e não é enviado a lugar nenhum. Nada fica guardado depois que você fecha a página.</span></div>
+  </div>
+  <div class="side">
+    <h2>Alíquotas de teste em 2026</h2>
+    <div class="rates">
+      <div><b>0,9%</b>CBS</div>
+      <div><b>0,1%</b>IBS estadual</div>
+      <div><b>0%</b>IBS municipal</div>
+    </div>
+    <ul>
+      <li>Base sem ICMS, PIS, Cofins, ISS e IPI.</li>
+      <li>Redução de alíquota e diferimento lidos da própria nota.</li>
+      <li>Tolerância de R$ 0,01 por item no arredondamento.</li>
+      <li>Você pode trocar as alíquotas para simular outros cenários.</li>
+    </ul>
+    <p class="note" style="color:#04140d;margin:0">Isto é um teste. Não substitui o cálculo oficial nem a orientação do seu contador.</p>
+  </div>
+</div>
+
+<section id="res" class="hide"><div class="wrap" id="out"></div></section>
+
+<section><div class="wrap">
+  <h2>Como o cálculo é feito</h2>
+  <div class="how">
+    <div><strong>1. Base de cálculo</strong><p>Valor dos produtos + frete + seguro + outras despesas − desconto incondicional − ICMS (com FCP e DIFAL) − PIS − Cofins − ISS.</p><p class="note">LC 214/2025, art. 12, § 2º: o IPI e, de 2026 a 2032, ICMS, ISS, PIS e Cofins não entram na base.</p></div>
+    <div><strong>2. Alíquota</strong><p>As que estiverem nos campos de alíquota. Já vêm com as de 2026: CBS 0,9%, IBS estadual 0,1% e IBS municipal 0%. Se a nota traz redução (pRedAliq), a alíquota cai na mesma proporção.</p><p class="note">A alíquota destacada na nota é comparada com a dos campos.</p></div>
+    <div><strong>3. Valor e conferência</strong><p>Base × alíquota efetiva, menos diferimento, arredondado em 2 casas. Diferença acima de R$ 0,01 no item fica em vermelho.</p><p class="note">Campos lidos conforme a NT 2025.002-RTC (grupo IBSCBS do item e IBSCBSTot).</p></div>
+  </div>
+  <h3>O que este protótipo ainda não confere</h3>
+  <p class="note">A classificação (CST e cClassTrib) e se a redução informada cabe para aquele produto; monofásico de combustíveis; crédito presumido; compras governamentais; Zona Franca; NFS-e e NFC-e. Empresas do Simples Nacional não destacam IBS e CBS em 2026.</p>
+  <p class="note">Fontes: <a href="https://planalto.gov.br/ccivil_03/leis/lcp/Lcp214compilado.htm" target="_blank" rel="noopener">LC 214/2025</a> · <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular" target="_blank" rel="noopener">calculadora oficial da Receita Federal</a></p>
+</div></section>
+
+<section class="form"><div class="wrap">
+  <h2>Quer saber quando sair a versão completa?</h2>
+  <p style="margin:0;max-width:60ch">Deixe seu e-mail para receber novidades sobre a conferência de NF-e e NFS-e na Reforma Tributária.</p>
+  <form class="row" id="lead">
+    <input type="email" id="email" placeholder="seu@email.com.br" aria-label="E-mail" required>
+    <button class="btn" type="submit">Quero receber</button>
+  </form>
+  <p id="leadmsg" style="margin:10px 0 0;font-weight:700"></p>
+</div></section>
+
+<footer><div class="wrap">Protótipo para teste. Os resultados são uma conferência aproximada e não têm valor oficial. Confira sempre com a legislação, a NT vigente e a calculadora da Receita Federal.</div></footer>
+
+<script>
+{
+const NS='*';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n==null||isNaN(n)?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=n=>n==null||isNaN(n)?'—':n.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%';
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const TOL=0.011;
+
+// procura filhos diretos por nome local, seguindo um caminho "a/b/c"
+function kid(el,path){
+  let cur=el;
+  for(const name of path.split('/')){
+    if(!cur)return null;
+    let found=null;
+    for(const c of cur.children){ if(c.localName===name||(name==='*')){found=c;break;} }
+    cur=found;
+  }
+  return cur;
+}
+function txt(el,path){const k=path?kid(el,path):el;return k?k.textContent.trim():null;}
+function num(el,path){const t=txt(el,path);return t==null||t===''?null:parseFloat(t);}
+function n0(v){return v==null||isNaN(v)?0:v;}
+// soma uma tag em qualquer subgrupo de um grupo (ex.: ICMS/ICMS00/vICMS)
+function deep(el,group,tag){
+  const g=kid(el,group); if(!g)return 0;
+  let s=0; for(const e of g.getElementsByTagNameNS(NS,tag)) s+=parseFloat(e.textContent)||0;
+  return s;
+}
+
+const CST={'000':'Tributação integral','200':'Alíquota reduzida','400':'Isenção','410':'Imunidade e não incidência','510':'Diferimento','550':'Suspensão','620':'Tributação monofásica','800':'Transferência de crédito','810':'Ajustes'};
+
+const RDEF={cbs:0.9,uf:0.1,mun:0};
+function rateIn(k){const v=parseFloat(String($('#r-'+k).value).replace(',','.'));return isNaN(v)||v<0?0:v;}
+function expectedRates(){return {uf:rateIn('uf'),mun:rateIn('mun'),cbs:rateIn('cbs'),fixed:true};}
+const isDefault=()=>['cbs','uf','mun'].every(k=>rateIn(k)===RDEF[k]);
+
+function calcItem(det,year){
+  const prod=kid(det,'prod'), imp=kid(det,'imposto');
+  const it={n:det.getAttribute('nItem'),xProd:txt(prod,'xProd'),cProd:txt(prod,'cProd'),ncm:txt(prod,'NCM')};
+  const v={vProd:n0(num(prod,'vProd')),vFrete:n0(num(prod,'vFrete')),vSeg:n0(num(prod,'vSeg')),vOutro:n0(num(prod,'vOutro')),vDesc:n0(num(prod,'vDesc'))};
+  v.vICMS=deep(imp,'ICMS','vICMS')+deep(imp,'ICMS','vFCP');
+  v.vDIFAL=n0(num(imp,'ICMSUFDest/vICMSUFDest'))+n0(num(imp,'ICMSUFDest/vFCPUFDest'));
+  v.vPIS=deep(imp,'PIS','vPIS'); v.vCOFINS=deep(imp,'COFINS','vCOFINS');
+  v.vISS=n0(num(imp,'ISSQN/vISSQN'));
+  it.v=v;
+  it.baseCalc=r2(v.vProd+v.vFrete+v.vSeg+v.vOutro-v.vDesc-v.vICMS-v.vDIFAL-v.vPIS-v.vCOFINS-v.vISS);
+
+  const ib=kid(imp,'IBSCBS');
+  it.has=!!ib;
+  const nota={};
+  if(ib){
+    it.cst=txt(ib,'CST'); it.cClass=txt(ib,'cClassTrib');
+    const g=kid(ib,'gIBSCBS');
+    if(g){
+      nota.vBC=num(g,'vBC');
+      nota.pUF=num(g,'gIBSUF/pIBSUF'); nota.vUF=num(g,'gIBSUF/vIBSUF');
+      nota.redUF=n0(num(g,'gIBSUF/gRed/pRedAliq')); nota.difUF=n0(num(g,'gIBSUF/gDif/pDif')); nota.devUF=n0(num(g,'gIBSUF/gDevTrib/vDevTrib'));
+      nota.pMun=num(g,'gIBSMun/pIBSMun'); nota.vMun=num(g,'gIBSMun/vIBSMun');
+      nota.redMun=n0(num(g,'gIBSMun/gRed/pRedAliq')); nota.difMun=n0(num(g,'gIBSMun/gDif/pDif')); nota.devMun=n0(num(g,'gIBSMun/gDevTrib/vDevTrib'));
+      nota.vIBS=num(g,'vIBS');
+      nota.pCBS=num(g,'gCBS/pCBS'); nota.vCBS=num(g,'gCBS/vCBS');
+      nota.redCBS=n0(num(g,'gCBS/gRed/pRedAliq')); nota.difCBS=n0(num(g,'gCBS/gDif/pDif')); nota.devCBS=n0(num(g,'gCBS/gDevTrib/vDevTrib'));
+    }
+  }
+  it.nota=nota; it.hasGroup=nota.vBC!=null;
+  const rates=expectedRates();
+  const red={uf:nota.redUF||0,mun:nota.redMun||0,cbs:nota.redCBS||0};
+  const dif={uf:nota.difUF||0,mun:nota.difMun||0,cbs:nota.difCBS||0};
+  const dev={uf:nota.devUF||0,mun:nota.devMun||0,cbs:nota.devCBS||0};
+  const one=k=>{
+    const p=rates[k]; if(p==null)return null;
+    const bruto=it.baseCalc*p*(1-red[k]/100)/100;
+    const vDif=bruto*dif[k]/100;
+    return r2(bruto-vDif-dev[k]);
+  };
+  // sem grupo gIBSCBS mas com CST de isenção/imunidade etc.: nada a calcular
+  it.exempt=it.has&&!it.hasGroup;
+  it.calc=it.exempt?{uf:0,mun:0,cbs:0}:{uf:one('uf'),mun:one('mun'),cbs:one('cbs')};
+  it.calc.ibs=it.calc.uf==null?null:r2(n0(it.calc.uf)+n0(it.calc.mun));
+  it.rates=rates;
+  it.pEf={uf:rates.uf==null?null:rates.uf*(1-red.uf/100),mun:rates.mun==null?null:rates.mun*(1-red.mun/100),cbs:rates.cbs==null?null:rates.cbs*(1-red.cbs/100)};
+  // diferenças
+  const df=(a,b)=>a==null||b==null?false:Math.abs(a-b)>TOL;
+  it.diff={};
+  if(it.hasGroup){
+    it.diff.base=df(nota.vBC,it.baseCalc);
+    it.diff.ibs=df(nota.vIBS!=null?nota.vIBS:n0(nota.vUF)+n0(nota.vMun),it.calc.ibs);
+    it.diff.cbs=df(nota.vCBS,it.calc.cbs);
+    const dp=(a,b)=>a!=null&&Math.abs(a-b)>0.00005;
+    it.diff.pUF=dp(nota.pUF,rates.uf);
+    it.diff.pMun=dp(nota.pMun,rates.mun);
+    it.diff.pCBS=dp(nota.pCBS,rates.cbs);
+    it.diff.sumIBS=nota.vIBS!=null&&df(nota.vIBS,n0(nota.vUF)+n0(nota.vMun));
+  }
+  return it;
+}
+
+function parseNFe(xmlText,fileName){
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('O arquivo não é um XML válido.');
+  const inf=doc.getElementsByTagNameNS(NS,'infNFe')[0];
+  if(!inf) throw new Error('Não encontrei uma NF-e neste XML (grupo infNFe).');
+  const ide=kid(inf,'ide'), emit=kid(inf,'emit'), dest=kid(inf,'dest');
+  const dh=txt(ide,'dhEmi')||txt(ide,'dEmi')||'';
+  const year=parseInt(dh.slice(0,4))||null;
+  const nf={file:fileName,chave:(inf.getAttribute('Id')||'').replace(/^NFe/,''),nNF:txt(ide,'nNF'),serie:txt(ide,'serie'),mod:txt(ide,'mod'),dhEmi:dh,year,
+    emit:txt(emit,'xNome'),emitUF:txt(emit,'enderEmit/UF'),crt:txt(emit,'CRT'),dest:dest?txt(dest,'xNome'):null};
+  nf.items=[...inf.children].filter(c=>c.localName==='det').map(d=>calcItem(d,year));
+  const tot=kid(inf,'total/IBSCBSTot');
+  nf.tot=tot?{vBC:num(tot,'vBCIBSCBS'),vUF:num(tot,'gIBS/gIBSUF/vIBSUF'),vMun:num(tot,'gIBS/gIBSMun/vIBSMun'),vIBS:num(tot,'gIBS/vIBS'),vCBS:num(tot,'gCBS/vCBS')}:null;
+  const sum=f=>r2(nf.items.reduce((s,i)=>s+n0(f(i)),0));
+  nf.sumNota={vBC:sum(i=>i.nota.vBC),vIBS:sum(i=>i.nota.vIBS!=null?i.nota.vIBS:n0(i.nota.vUF)+n0(i.nota.vMun)),vCBS:sum(i=>i.nota.vCBS)};
+  nf.sumCalc={vBC:sum(i=>i.exempt?0:i.baseCalc),vIBS:sum(i=>i.calc.ibs),vCBS:sum(i=>i.calc.cbs)};
+  return nf;
+}
+
+function card(title,calc,nota,hasNota){
+  const d=hasNota&&nota!=null?r2(nota-calc):null;
+  const bad=d!=null&&Math.abs(d)>TOL;
+  let cmp;
+  if(!hasNota||nota==null) cmp='<span class="note">A nota não traz este valor.</span>';
+  else if(bad) cmp=`Na nota: <strong>${brl(nota)}</strong><br><span class="bad">Diferença de ${brl(d)}</span>`;
+  else cmp=`Na nota: <strong>${brl(nota)}</strong><br><span class="ok">Confere</span>`;
+  return `<div class="card${bad?' alert':''}"><h4>${esc(title)} pela regra</h4><div class="v">${brl(calc)}</div><div class="cmp">${cmp}</div></div>`;
+}
+
+let last=null;
+function render(list,quiet){
+  last=list; const out=$('#out'); let html='';
+  for(const nf of list){
+    if(nf.error){html+=`<h2>${esc(nf.file)}</h2><ul class="msgs"><li>${esc(nf.error)}</li></ul>`;continue;}
+    const hasAny=nf.items.some(i=>i.hasGroup);
+    const notaTot=nf.tot&&nf.tot.vIBS!=null?{vBC:nf.tot.vBC,vIBS:nf.tot.vIBS,vCBS:nf.tot.vCBS}:nf.sumNota;
+    const nBad=nf.items.filter(i=>Object.values(i.diff||{}).some(Boolean)).length;
+    const head=nBad?`${nBad} ${nBad>1?'itens têm':'item tem'} diferença no IBS ou na CBS`:hasAny?'O IBS e a CBS desta nota conferem com a regra':'Esta nota não traz os campos de IBS e CBS';
+    html+=`<h2>${esc(head)}</h2>
+    <div class="meta"><span>NF-e ${esc(nf.nNF||'?')} série ${esc(nf.serie||'?')}</span><span>Emissão ${esc(nf.dhEmi.slice(0,10).split('-').reverse().join('/'))}</span><span>Emitente ${esc(nf.emit||'?')}${nf.emitUF?' ('+esc(nf.emitUF)+')':''}</span>${nf.dest?`<span>Destinatário ${esc(nf.dest)}</span>`:''}<span>${nf.items.length} ${nf.items.length>1?'itens':'item'}</span></div>
+    <div class="cards">${card('Base',nf.sumCalc.vBC,notaTot.vBC,hasAny)}${card('IBS',nf.sumCalc.vIBS,notaTot.vIBS,hasAny)}${card('CBS',nf.sumCalc.vCBS,notaTot.vCBS,hasAny)}</div>`;
+    const msgs=[];
+    if(nf.crt==='1'||nf.crt==='2'||nf.crt==='4') msgs.push(['O emitente é do Simples Nacional ou MEI, que não destaca IBS e CBS em 2026. Os valores calculados são só uma simulação.','info']);
+    if(!hasAny) msgs.push([`Mostramos quanto seria o IBS e a CBS desta nota com as alíquotas dos campos (CBS ${pct(rateIn('cbs'))}, IBS estadual ${pct(rateIn('uf'))}, IBS municipal ${pct(rateIn('mun'))}), como simulação.`,'info']);
+    else if(!isDefault()) msgs.push([`Conferido com as alíquotas que você digitou: CBS ${pct(rateIn('cbs'))}, IBS estadual ${pct(rateIn('uf'))}, IBS municipal ${pct(rateIn('mun'))}.`,'info']);
+    if(nf.year&&nf.year!==2026&&hasAny&&isDefault()) msgs.push([`A nota é de ${nf.year}, e os campos estão com as alíquotas de 2026. Se as de ${nf.year} forem outras, digite-as acima.`,'info']);
+    if(nf.tot&&nf.tot.vIBS!=null){
+      if(Math.abs(n0(nf.tot.vIBS)-nf.sumNota.vIBS)>TOL||Math.abs(n0(nf.tot.vCBS)-nf.sumNota.vCBS)>TOL) msgs.push(['O total de IBS ou CBS da nota (IBSCBSTot) não bate com a soma dos itens.']);
+    }
+    for(const i of nf.items){
+      const why=[];
+      if(i.diff.base) why.push(`base informada ${brl(i.nota.vBC)}, pela regra ${brl(i.baseCalc)}${Math.abs(i.nota.vBC-(i.v.vProd+i.v.vFrete+i.v.vSeg+i.v.vOutro-i.v.vDesc))<=TOL?' (parece que os tributos não foram tirados da base)':''}`);
+      if(i.diff.pCBS) why.push(`alíquota da CBS ${pct(i.nota.pCBS)}, nos campos ${pct(i.rates.cbs)}`);
+      if(i.diff.pUF) why.push(`alíquota do IBS estadual ${pct(i.nota.pUF)}, nos campos ${pct(i.rates.uf)}`);
+      if(i.diff.pMun) why.push(`alíquota do IBS municipal ${pct(i.nota.pMun)}, nos campos ${pct(i.rates.mun)}`);
+      if(i.diff.sumIBS) why.push('vIBS diferente da soma do IBS estadual e municipal');
+      if(!why.length&&(i.diff.ibs||i.diff.cbs)) why.push('valor do imposto diferente de base × alíquota');
+      if(why.length) msgs.push([`Item ${esc(i.n)} (${esc(i.xProd)}): ${why.join('; ')}.`]);
+    }
+    if(hasAny&&!nBad&&!(msgs.length)) msgs.push(['Base, alíquotas e valores conferem em todos os itens.','good']);
+    html+=`<ul class="msgs">${msgs.map(([m,t])=>`<li class="${t==='good'||t==='info'?'good':''}">${m}</li>`).join('')}</ul>`;
+    html+=`<h3>Item a item</h3><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Produto</th><th>CST / Classif.</th><th>Base na nota</th><th>Base pela regra</th><th>IBS na nota</th><th>IBS pela regra</th><th>CBS na nota</th><th>CBS pela regra</th></tr></thead><tbody>`+
+      nf.items.map(i=>{
+        const ni=i.hasGroup?(i.nota.vIBS!=null?i.nota.vIBS:n0(i.nota.vUF)+n0(i.nota.vMun)):null;
+        const red=i.nota.redCBS||i.nota.redUF?`<span class="pill">redução ${pct(i.nota.redCBS||i.nota.redUF)}</span>`:'';
+        const dif=i.nota.difCBS||i.nota.difUF?`<span class="pill">diferimento ${pct(i.nota.difCBS||i.nota.difUF)}</span>`:'';
+        const cst=i.has?`${esc(i.cst||'—')} ${CST[i.cst]?'<br><span class="note">'+esc(CST[i.cst])+'</span>':''}<br><span class="note">${esc(i.cClass||'')}</span>`:'<span class="note">sem grupo IBSCBS</span>';
+        const c=(v,bad)=>`<td${bad?' class="d"':''}>${brl(v)}</td>`;
+        return `<tr><td>${esc(i.n)}</td><td>${esc(i.xProd)}<br>${red}${dif}</td><td>${cst}</td>${c(i.hasGroup?i.nota.vBC:null,i.diff.base)}${c(i.exempt?0:i.baseCalc)}${c(ni,i.diff.ibs)}${c(i.calc.ibs)}${c(i.hasGroup?i.nota.vCBS:null,i.diff.cbs)}${c(i.calc.cbs)}</tr>`;
+      }).join('')+`</tbody></table></div>`;
+    html+=`<details style="margin-top:14px"><summary>Ver a conta de cada item</summary>${nf.items.map(i=>`<p class="note"><strong>Item ${esc(i.n)}:</strong> ${brl(i.v.vProd)} produtos + ${brl(i.v.vFrete+i.v.vSeg+i.v.vOutro)} frete, seguro e outras − ${brl(i.v.vDesc)} desconto − ${brl(i.v.vICMS+i.v.vDIFAL)} ICMS − ${brl(i.v.vPIS)} PIS − ${brl(i.v.vCOFINS)} Cofins − ${brl(i.v.vISS)} ISS = <strong>${brl(i.baseCalc)}</strong>. Alíquota efetiva: CBS ${pct(i.pEf.cbs)}, IBS estadual ${pct(i.pEf.uf)}, IBS municipal ${pct(i.pEf.mun)}.</p>`).join('')}</details>`;
+    html+='<hr style="border:0;border-top:3px solid var(--line);margin:32px 0">';
+  }
+  out.innerHTML=html;
+  $('#res').classList.remove('hide');
+  if(!quiet)$('#res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+
+async function handleFiles(files){
+  const list=[];
+  for(const f of files){
+    try{ const t=await f.text(); list.push({file:f.name,text:t}); }
+    catch(e){ list.push({file:f.name,error:e.message}); }
+  }
+  if(list.length) run(list);
+}
+let sources=null, isSample=false;
+function run(src,quiet){
+  sources=src;
+  const list=src.map(x=>{ if(x.error)return x; try{return parseNFe(x.text,x.file);}catch(e){return {file:x.file,error:e.message};} });
+  render(list,quiet);
+  if(isSample){ const m=$('#out .meta'); if(m) m.insertAdjacentHTML('afterend','<p class="note">Nota fictícia, criada só para mostrar como a conferência funciona.</p>'); }
+}
+
+const drop=$('#drop'), file=$('#file');
+file.addEventListener('change',()=>{isSample=false;handleFiles(file.files);});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{isSample=false;handleFiles(e.dataTransfer.files);});
+
+const SAMPLE=`<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><NFe><infNFe Id="NFe41261200000000000100550010000012341000012345" versao="4.00">
+<ide><cUF>41</cUF><mod>55</mod><serie>1</serie><nNF>1234</nNF><dhEmi>2026-12-10T10:15:00-03:00</dhEmi></ide>
+<emit><xNome>Comércio Exemplo Ltda</xNome><enderEmit><UF>PR</UF></enderEmit><CRT>3</CRT></emit>
+<dest><xNome>Cliente Exemplo S.A.</xNome></dest>
+<det nItem="1"><prod><cProd>A1</cProd><xProd>Peça de reposição</xProd><NCM>84849000</NCM><vProd>1000.00</vProd></prod>
+<imposto><ICMS><ICMS00><CST>00</CST><vBC>1000.00</vBC><pICMS>18.00</pICMS><vICMS>180.00</vICMS></ICMS00></ICMS>
+<PIS><PISAliq><CST>01</CST><vBC>1000.00</vBC><pPIS>1.65</pPIS><vPIS>16.50</vPIS></PISAliq></PIS>
+<COFINS><COFINSAliq><CST>01</CST><vBC>1000.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>76.00</vCOFINS></COFINSAliq></COFINS>
+<IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>727.50</vBC><gIBSUF><pIBSUF>0.1000</pIBSUF><vIBSUF>0.73</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.0000</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.73</vIBS><gCBS><pCBS>0.9000</pCBS><vCBS>6.55</vCBS></gCBS></gIBSCBS></IBSCBS></imposto></det>
+<det nItem="2"><prod><cProd>B2</cProd><xProd>Kit de ferramentas</xProd><NCM>82060000</NCM><vProd>500.00</vProd><vFrete>50.00</vFrete></prod>
+<imposto><ICMS><ICMS00><CST>00</CST><vBC>550.00</vBC><pICMS>18.00</pICMS><vICMS>99.00</vICMS></ICMS00></ICMS>
+<PIS><PISAliq><CST>01</CST><vBC>550.00</vBC><pPIS>1.65</pPIS><vPIS>9.08</vPIS></PISAliq></PIS>
+<COFINS><COFINSAliq><CST>01</CST><vBC>550.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>41.80</vCOFINS></COFINSAliq></COFINS>
+<IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>550.00</vBC><gIBSUF><pIBSUF>0.1000</pIBSUF><vIBSUF>0.55</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.0000</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.55</vIBS><gCBS><pCBS>0.9000</pCBS><vCBS>4.95</vCBS></gCBS></gIBSCBS></IBSCBS></imposto></det>
+<det nItem="3"><prod><cProd>C3</cProd><xProd>Insumo agropecuário</xProd><NCM>31010000</NCM><vProd>200.00</vProd></prod>
+<imposto><ICMS><ICMS00><CST>00</CST><vBC>200.00</vBC><pICMS>12.00</pICMS><vICMS>24.00</vICMS></ICMS00></ICMS>
+<PIS><PISAliq><CST>01</CST><vBC>200.00</vBC><pPIS>1.65</pPIS><vPIS>3.30</vPIS></PISAliq></PIS>
+<COFINS><COFINSAliq><CST>01</CST><vBC>200.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>15.20</vCOFINS></COFINSAliq></COFINS>
+<IBSCBS><CST>200</CST><cClassTrib>200000</cClassTrib><gIBSCBS><vBC>157.50</vBC><gIBSUF><pIBSUF>0.1000</pIBSUF><gRed><pRedAliq>60.0000</pRedAliq><pAliqEfet>0.0400</pAliqEfet></gRed><vIBSUF>0.06</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.0000</pIBSMun><gRed><pRedAliq>60.0000</pRedAliq><pAliqEfet>0.0000</pAliqEfet></gRed><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.06</vIBS><gCBS><pCBS>0.9000</pCBS><gRed><pRedAliq>60.0000</pRedAliq><pAliqEfet>0.3600</pAliqEfet></gRed><vCBS>0.57</vCBS></gCBS></gIBSCBS></IBSCBS></imposto></det>
+<total><ICMSTot><vProd>1700.00</vProd></ICMSTot><IBSCBSTot><vBCIBSCBS>1435.00</vBCIBSCBS><gIBS><gIBSUF><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSUF>1.34</vIBSUF></gIBSUF><gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>1.34</vIBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gIBS><gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>12.07</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS></IBSCBSTot></total>
+</infNFe></NFe></nfeProc>`;
+$('#sample').addEventListener('click',()=>{ isSample=true; run([{file:'nota-de-exemplo.xml',text:SAMPLE}]); });
+
+// entrada manual
+const FIELDS=[['vProd','Valor dos produtos ou serviços',1000],['vFrete','Frete',0],['vSeg','Seguro',0],['vOutro','Outras despesas',0],['vDesc','Desconto incondicional',0],['vICMS','ICMS (com FCP e DIFAL)',180],['vPIS','PIS',16.5],['vCOFINS','Cofins',76],['vISS','ISS',0],['red','Redução de alíquota (%)',0]];
+$('#mform').innerHTML=FIELDS.map(([id,l,v])=>`<label>${esc(l)}<input type="number" inputmode="decimal" step="0.01" id="m-${id}" value="${v}"></label>`).join('');
+function manual(){
+  const g=id=>parseFloat($('#m-'+id).value.replace(',','.'))||0;
+  const base=r2(g('vProd')+g('vFrete')+g('vSeg')+g('vOutro')-g('vDesc')-g('vICMS')-g('vPIS')-g('vCOFINS')-g('vISS'));
+  const f=1-g('red')/100;
+  const R={pUF:rateIn('uf'),pMun:rateIn('mun'),pCBS:rateIn('cbs')};
+  const uf=r2(base*R.pUF*f/100), mun=r2(base*R.pMun*f/100), cbs=r2(base*R.pCBS*f/100);
+  $('#mout').innerHTML=`<div class="cards"><div class="card"><h4>Base de cálculo</h4><div class="v">${brl(base)}</div></div><div class="card"><h4>IBS</h4><div class="v">${brl(r2(uf+mun))}</div><div class="cmp note">Estadual ${brl(uf)} · Municipal ${brl(mun)}</div></div><div class="card"><h4>CBS</h4><div class="v">${brl(cbs)}</div></div></div><p class="formula">Alíquotas efetivas: CBS ${pct(R.pCBS*f)}, IBS estadual ${pct(R.pUF*f)}, IBS municipal ${pct(R.pMun*f)}. Total de IBS e CBS: ${brl(r2(uf+mun+cbs))}.</p>`;
+}
+$('#mform').addEventListener('input',manual); manual();
+function ratesChanged(){ manual(); if(sources) run(sources,true); }
+for(const k of ['cbs','uf','mun']) $('#r-'+k).addEventListener('input',ratesChanged);
+$('#r-reset').addEventListener('click',()=>{for(const k in RDEF) $('#r-'+k).value=RDEF[k]; ratesChanged();});
+
+// abas
+const tabs={xml:[$('#t-xml'),$('#p-xml')],man:[$('#t-man'),$('#p-man')]};
+for(const k in tabs) tabs[k][0].addEventListener('click',()=>{for(const j in tabs){tabs[j][0].setAttribute('aria-selected',j===k);tabs[j][1].classList.toggle('hide',j!==k);}});
+
+// e-mail: protótipo, não guarda nada
+$('#lead').addEventListener('submit',e=>{e.preventDefault();$('#leadmsg').textContent='Obrigado! Neste protótipo o cadastro ainda não está ligado, então o e-mail não foi guardado.';});
+}
+</script>
+</body>
+</html>
